@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --yellow:#F4B400;
+  --yellow-dark:#D4A000;
+  --yellow-light:#FFF8E1;
+  --white:#FFFFFF;
+  --black:#1A1A1A;
+  --gray:#F5F5F5;
+  --gray2:#E8E8E8;
+  --gray3:#9E9E9E;
+  --green:#2E7D32;
+  --red:#C62828;
+  --blue:#1565C0;
+  --shadow:0 2px 12px rgba(0,0,0,0.08);
+  --shadow-md:0 4px 20px rgba(0,0,0,0.12);
+  --r:16px;
+  --r-sm:10px;
+  --r-lg:24px;
+  --font-h:'Syne',sans-serif;
+  --font-b:'DM Sans',sans-serif;
+}
+body{font-family:var(--font-b);background:#FAFAFA;color:var(--black);overflow-x:hidden;max-width:430px;margin:0 auto;min-height:100vh;position:relative}
+
+/* ===== SCREENS ===== */
+.screen{display:none;flex-direction:column;min-height:100vh;background:#FAFAFA;animation:fadeIn .3s ease}
+.screen.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ===== BUTTONS ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:20px;font-family:var(--font-b);font-size:15px;font-weight:600;cursor:pointer;border:none;transition:transform .15s ease,box-shadow .15s ease,background .15s ease;-webkit-tap-highlight-color:transparent;width:100%}
+.btn:active{transform:scale(0.96)}
+.btn-primary{background:var(--yellow);color:var(--black)}
+.btn-primary:hover{background:var(--yellow-dark);box-shadow:0 4px 16px rgba(244,180,0,0.4)}
+.btn-secondary{background:transparent;color:var(--black);border:2px solid var(--yellow)}
+.btn-secondary:hover{background:var(--yellow-light)}
+.btn-ghost{background:transparent;color:var(--gray3);border:1.5px solid var(--gray2)}
+.btn-sm{padding:10px 16px;font-size:13px;border-radius:12px;width:auto}
+.btn-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;font-size:18px;transition:transform .15s ease}
+.btn-icon:active{transform:scale(0.9)}
+.btn-icon-yellow{background:var(--yellow)}
+.btn-icon-gray{background:var(--gray2)}
+
+/* ===== INPUTS ===== */
+.input-wrap{position:relative;margin-bottom:14px}
+.input-wrap label{display:block;font-size:12px;font-weight:600;color:var(--gray3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.input{width:100%;padding:14px 16px;border-radius:var(--r-sm);border:1.5px solid var(--gray2);background:var(--white);font-family:var(--font-b);font-size:15px;color:var(--black);transition:border-color .2s}
+.input:focus{outline:none;border-color:var(--yellow)}
+
+/* ===== CARDS ===== */
+.card{background:var(--white);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.card-lg{background:var(--white);border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow-md)}
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--white);border-top:1px solid var(--gray2);display:flex;padding:8px 0 20px;z-index:100}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:6px 0;-webkit-tap-highlight-color:transparent}
+.nav-item span:first-child{font-size:22px;line-height:1}
+.nav-item span:last-child{font-size:10px;font-weight:500;color:var(--gray3)}
+.nav-item.active span:last-child{color:var(--yellow-dark)}
+.nav-indicator{width:4px;height:4px;border-radius:50%;background:var(--yellow);margin:0 auto 2px}
+
+/* ===== TOP BAR ===== */
+.topbar{padding:16px 20px;display:flex;align-items:center;gap:12px}
+.topbar-title{font-family:var(--font-h);font-size:20px;font-weight:700;flex:1}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--yellow);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--black);flex-shrink:0}
+
+/* ===== STATUS BADGE ===== */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.badge-green{background:#E8F5E9;color:var(--green)}
+.badge-yellow{background:var(--yellow-light);color:#7A5C00}
+.badge-red{background:#FFEBEE;color:var(--red)}
+.badge-blue{background:#E3F2FD;color:var(--blue)}
+.badge-gray{background:var(--gray);color:var(--gray3)}
+
+/* ===== MAP PLACEHOLDER ===== */
+.map-bg{background:linear-gradient(135deg,#E8F5E9 0%,#C8E6C9 40%,#A5D6A7 70%,#81C784 100%);position:relative;overflow:hidden}
+.map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.3) 1px,transparent 1px);background-size:30px 30px}
+.map-road-h{position:absolute;height:6px;background:rgba(255,255,255,.7);border-radius:3px}
+.map-road-v{position:absolute;width:6px;background:rgba(255,255,255,.7);border-radius:3px}
+.map-pin{position:absolute;display:flex;flex-direction:column;align-items:center;animation:float 3s ease-in-out infinite}
+.map-pin-dot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:3px solid var(--white);box-shadow:var(--shadow-md)}
+.map-pin-tail{width:3px;height:10px;border-radius:0 0 3px 3px}
+
+/* ===== CHAT ===== */
+.chat-bubble{max-width:75%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.5;margin-bottom:6px}
+.chat-bubble.sent{background:var(--yellow);color:var(--black);border-bottom-right-radius:4px;margin-left:auto}
+.chat-bubble.recv{background:var(--white);color:var(--black);border-bottom-left-radius:4px;box-shadow:var(--shadow)}
+
+/* ===== LEADERBOARD ===== */
+.lb-item{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--white);border-radius:var(--r);margin-bottom:8px;box-shadow:var(--shadow)}
+.lb-item.me{background:var(--yellow-light);border:2px solid var(--yellow)}
+.lb-rank{font-family:var(--font-h);font-size:20px;font-weight:800;width:28px;text-align:center}
+
+/* ===== MISSION CARD ===== */
+.mission-card{background:var(--white);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:12px;border-left:4px solid var(--yellow)}
+
+/* ===== RATING ===== */
+.rating-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px 16px;border-radius:var(--r);border:2px solid var(--gray2);background:var(--white);cursor:pointer;transition:all .2s;width:100%}
+.rating-btn:active{transform:scale(0.97)}
+.rating-btn.green{border-color:var(--green);background:#E8F5E9}
+.rating-btn.yellow-r{border-color:var(--yellow);background:var(--yellow-light)}
+.rating-btn.red{border-color:var(--red);background:#FFEBEE}
+.rating-icon{font-size:32px}
+.rating-label{font-weight:700;font-size:14px}
+.rating-pts{font-size:12px;color:var(--gray3)}
+
+/* ===== STAT CARD ===== */
+.stat-card{background:var(--white);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);text-align:center}
+.stat-value{font-family:var(--font-h);font-size:26px;font-weight:800;color:var(--black)}
+.stat-label{font-size:12px;color:var(--gray3);margin-top:4px}
+
+/* ===== LOADER ===== */
+.loader-box{font-size:50px;animation:float 2s ease-in-out infinite;text-align:center;margin:20px 0}
+
+/* ===== ADMIN ===== */
+.admin-sidebar{display:flex;overflow-x:auto;gap:8px;padding:0 20px 16px;scrollbar-width:none}
+.admin-tab{padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;border:none;white-space:nowrap;background:var(--gray);color:var(--gray3)}
+.admin-tab.active{background:var(--yellow);color:var(--black)}
+
+/* ===== SEPARATOR ===== */
+.sep{height:1px;background:var(--gray2);margin:12px 0}
+.section-title{font-family:var(--font-h);font-size:16px;font-weight:700;margin-bottom:12px}
+.text-muted{color:var(--gray3);font-size:13px}
+.text-yellow{color:var(--yellow-dark)}
+.text-bold{font-weight:700}
+.content{flex:1;padding:16px 20px;padding-bottom:90px;overflow-y:auto}
+
+/* Driver card */
+.driver-card{display:flex;align-items:center;gap:12px;background:var(--white);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);margin-bottom:10px;cursor:pointer;transition:transform .15s ease}
+.driver-card:active{transform:scale(0.98)}
+.driver-avatar{width:52px;height:52px;border-radius:50%;background:var(--yellow-light);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.stars{color:var(--yellow);font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- ======= ONBOARDING ======= -->
+<div id="s-onboarding" class="screen active">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 28px">
+    <div style="font-family:var(--font-h);font-size:32px;font-weight:800;text-align:center;line-height:1.2;margin-bottom:8px">
+      <span style="color:var(--yellow)">Swift</span>Drop
+    </div>
+    <div class="text-muted" style="text-align:center;margin-bottom:40px;font-size:15px">Livrez facilement, recevez rapidement</div>
+    <div class="loader-box">📦</div>
+    <div style="width:60px;height:3px;background:var(--yellow);border-radius:3px;margin:0 auto 40px;animation:pulse 2s ease-in-out infinite"></div>
+    <div style="width:100%;max-width:340px">
+      <button class="btn btn-primary" style="margin-bottom:12px;font-size:16px" onclick="showScreen('s-login-client')">
+        🛍️ Je suis client
+      </button>
+      <button class="btn btn-secondary" onclick="showScreen('s-login-driver')">
+        🚴 Je suis livreur
+      </button>
+      <div style="text-align:center;margin-top:24px">
+        <span class="text-muted" style="font-size:12px">Accès admin: </span>
+        <span style="font-size:12px;color:var(--yellow-dark);cursor:pointer;font-weight:600" onclick="showScreen('s-admin')">⚙️ Dev only</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= LOGIN CLIENT ======= -->
+<div id="s-login-client" class="screen">
+  <div style="padding:20px 20px 0">
+    <div style="font-size:22px;cursor:pointer" onclick="showScreen('s-onboarding')">←</div>
+  </div>
+  <div class="content" style="padding-bottom:30px">
+    <div style="font-family:var(--font-h);font-size:28px;font-weight:800;margin-bottom:4px">Connexion</div>
+    <div class="text-muted" style="margin-bottom:32px">Bienvenue, client !</div>
+    <div class="input-wrap">
+      <label>Email ou téléphone</label>
+      <input class="input" type="email" placeholder="vous@exemple.com">
+    </div>
+    <div class="input-wrap">
+      <label>Mot de passe</label>
+      <input class="input" type="password" placeholder="••••••••">
+    </div>
+    <button class="btn btn-primary" style="margin-top:8px;margin-bottom:12px" onclick="showScreen('s-client-home')">🔐 Se connecter</button>
+    <button class="btn btn-secondary" onclick="showScreen('s-register-client')">Créer un compte</button>
+    <div style="text-align:center;margin-top:16px">
+      <span class="text-muted" style="font-size:13px">Mot de passe oublié ?</span>
+    </div>
+  </div>
+</div>
+
+<!-- ======= REGISTER CLIENT ======= -->
+<div id="s-register-client" class="screen">
+  <div style="padding:20px 20px 0">
+    <div style="font-size:22px;cursor:pointer" onclick="showScreen('s-login-client')">←</div>
+  </div>
+  <div class="content" style="padding-bottom:30px">
+    <div style="font-family:var(--font-h);font-size:26px;font-weight:800;margin-bottom:4px">Créer un compte</div>
+    <div class="text-muted" style="margin-bottom:24px">Client</div>
+    <div class="input-wrap"><label>Prénom & Nom</label><input class="input" placeholder="Jean Dupont"></div>
+    <div class="input-wrap"><label>Email</label><input class="input" type="email" placeholder="jean@exemple.com"></div>
+    <div class="input-wrap"><label>Téléphone</label><input class="input" type="tel" placeholder="+221 77 000 00 00"></div>
+    <div class="input-wrap"><label>Mot de passe</label><input class="input" type="password" placeholder="Min. 8 caractères"></div>
+    <button class="btn btn-primary" style="margin-top:8px" onclick="showScreen('s-client-home')">✅ Créer mon compte</button>
+  </div>
+</div>
+
+<!-- ======= LOGIN DRIVER ======= -->
+<div id="s-login-driver" class="screen">
+  <div style="padding:20px 20px 0">
+    <div style="font-size:22px;cursor:pointer" onclick="showScreen('s-onboarding')">←</div>
+  </div>
+  <div class="content" style="padding-bottom:30px">
+    <div style="font-family:var(--font-h);font-size:28px;font-weight:800;margin-bottom:4px">Connexion</div>
+    <div class="text-muted" style="margin-bottom:32px">Livreur</div>
+    <div class="input-wrap"><label>Email ou téléphone</label><input class="input" type="email" placeholder="livreur@exemple.com"></div>
+    <div class="input-wrap"><label>Mot de passe</label><input class="input" type="password" placeholder="••••••••"></div>
+    <button class="btn btn-primary" style="margin-top:8px;margin-bottom:12px" onclick="showScreen('s-driver-home')">🔐 Se connecter</button>
+    <button class="btn btn-secondary" onclick="showScreen('s-register-driver')">Créer un compte livreur</button>
+  </div>
+</div>
+
+<!-- ======= REGISTER DRIVER (KYC) ======= -->
+<div id="s-register-driver" class="screen">
+  <div style="padding:20px 20px 0">
+    <div style="font-size:22px;cursor:pointer" onclick="showScreen('s-login-driver')">←</div>
+  </div>
+  <div class="content" style="padding-bottom:30px">
+    <div style="font-family:var(--font-h);font-size:24px;font-weight:800;margin-bottom:4px">Inscription Livreur</div>
+    <div class="text-muted" style="margin-bottom:20px">Vérification d'identité requise</div>
+    <div class="input-wrap"><label>Nom complet</label><input class="input" placeholder="Mohamed Diallo"></div>
+    <div class="input-wrap"><label>Téléphone</label><input class="input" type="tel" placeholder="+221 77 000 00 00"></div>
+    <div class="input-wrap"><label>Email</label><input class="input" type="email" placeholder="livreur@exemple.com"></div>
+    <div class="input-wrap"><label>Mot de passe</label><input class="input" type="password" placeholder="••••••••"></div>
+    <div style="margin-bottom:14px">
+      <label style="display:block;font-size:12px;font-weight:600;color:var(--gray3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Type de document</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+        <div id="doc-cni" class="card" style="text-align:center;cursor:pointer;border:2px solid var(--yellow);padding:12px 8px" onclick="selectDoc('cni')">
+          <div style="font-size:20px">🪪</div>
+          <div style="font-size:11px;font-weight:600;margin-top:4px">CNI</div>
+        </div>
+        <div id="doc-passport" class="card" style="text-align:center;cursor:pointer;border:2px solid var(--gray2);padding:12px 8px" onclick="selectDoc('passport')">
+          <div style="font-size:20px">📘</div>
+          <div style="font-size:11px;font-weight:600;margin-top:4px">Passeport</div>
+        </div>
+        <div id="doc-permis" class="card" style="text-align:center;cursor:pointer;border:2px solid var(--gray2);padding:12px 8px" onclick="selectDoc('permis')">
+          <div style="font-size:20px">🚗</div>
+          <div style="font-size:11px;font-weight:600;margin-top:4px">Permis</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="border:2px dashed var(--gray2);text-align:center;padding:28px;cursor:pointer;margin-bottom:14px" onclick="simulateUpload()">
+      <div style="font-size:36px;margin-bottom:8px" id="upload-icon">📄</div>
+      <div id="upload-text" style="font-weight:600;color:var(--black)">Téléchargez votre pièce d'identité</div>
+      <div class="text-muted" style="font-size:12px;margin-top:4px">JPG, PNG ou PDF — Max 5MB</div>
+    </div>
+    <button class="btn btn-primary" onclick="showScreen('s-pending')">📤 Soumettre pour validation</button>
+  </div>
+</div>
+
+<!-- ======= PENDING APPROVAL ======= -->
+<div id="s-pending" class="screen">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 28px;text-align:center">
+    <div style="font-size:70px;margin-bottom:16px;animation:pulse 2s ease-in-out infinite">⏳</div>
+    <div style="font-family:var(--font-h);font-size:24px;font-weight:800;margin-bottom:8px">En attente de validation</div>
+    <div class="text-muted" style="margin-bottom:32px;line-height:1.6">Votre dossier est en cours d'examen par notre équipe admin. Vous recevrez une notification dès validation.</div>
+    <div class="badge badge-yellow" style="font-size:14px;padding:10px 20px">🔍 Vérification en cours</div>
+    <button class="btn btn-ghost" style="margin-top:32px;width:auto;padding:12px 24px" onclick="showScreen('s-onboarding')">Retour à l'accueil</button>
+  </div>
+</div>
+
+<!-- ======= CLIENT HOME ======= -->
+<div id="s-client-home" class="screen">
+  <div class="topbar">
+    <div>
+      <div class="text-muted" style="font-size:12px">Bonjour 👋</div>
+      <div class="topbar-title">Jean Dupont</div>
+    </div>
+    <div class="avatar">JD</div>
+  </div>
+  <div class="content">
+    <div class="input-wrap">
+      <input class="input" placeholder="🔍  Rechercher une adresse...">
+    </div>
+    <div class="section-title">Nouvelle livraison</div>
+    <div class="card-lg" style="margin-bottom:20px">
+      <div class="input-wrap">
+        <label>📍 Adresse de départ</label>
+        <input class="input" placeholder="Point de ramassage" value="Plateau, Dakar">
+      </div>
+      <div class="input-wrap" style="margin-bottom:0">
+        <label>🏁 Adresse de destination</label>
+        <input class="input" placeholder="Destination" value="Almadies, Dakar">
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <div style="flex:1;background:var(--gray);border-radius:var(--r-sm);padding:10px;text-align:center">
+          <div style="font-size:11px;color:var(--gray3)">Distance</div>
+          <div style="font-weight:700;font-size:15px">12 km</div>
+        </div>
+        <div style="flex:1;background:var(--gray);border-radius:var(--r-sm);padding:10px;text-align:center">
+          <div style="font-size:11px;color:var(--gray3)">Durée estimée</div>
+          <div style="font-weight:700;font-size:15px">25 min</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:14px" onclick="showScreen('s-client-offers')">📦 Demander livraison</button>
+    </div>
+    <div class="section-title">Vos livraisons récentes</div>
+    <div class="card" style="margin-bottom:10px;display:flex;gap:12px;align-items:center">
+      <div style="font-size:28px">✅</div>
+      <div style="flex:1">
+        <div style="font-weight:600">Medina → Ngor</div>
+        <div class="text-muted" style="font-size:12px">Hier · 2 500 FCFA</div>
+      </div>
+      <div class="badge badge-green">Livré</div>
+    </div>
+    <div class="card" style="margin-bottom:10px;display:flex;gap:12px;align-items:center">
+      <div style="font-size:28px">✅</div>
+      <div style="flex:1">
+        <div style="font-weight:600">Liberté 6 → Ouakam</div>
+        <div class="text-muted" style="font-size:12px">Il y a 3 jours · 1 800 FCFA</div>
+      </div>
+      <div class="badge badge-green">Livré</div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="switchClientTab(0)">
+      <span>🏠</span><div class="nav-indicator"></div><span>Accueil</span>
+    </div>
+    <div class="nav-item" onclick="switchClientTab(1);showScreen('s-client-tracking')">
+      <span>📍</span><span>Suivi</span>
+    </div>
+    <div class="nav-item" onclick="switchClientTab(2);showScreen('s-chat')">
+      <span>💬</span><span>Messages</span>
+    </div>
+    <div class="nav-item" onclick="switchClientTab(3);showScreen('s-client-profile')">
+      <span>👤</span><span>Profil</span>
+    </div>
+  </div>
+</div>
+
+<!-- ======= CLIENT OFFERS ======= -->
+<div id="s-client-offers" class="screen">
+  <div class="topbar">
+    <div style="font-size:22px;cursor:pointer" onclick="showScreen('s-client-home')">←</div>
+    <div class="topbar-title">Offres reçues</div>
+    <div class="badge badge-yellow">4 livreurs</div>
+  </div>
+  <div class="content">
+    <div class="card" style="margin-bottom:16px;background:var(--yellow-light);border:1.5px solid var(--yellow)">
+      <div style="font-size:13px;font-weight:600;color:var(--yellow-dark)">📍 Plateau → 🏁 Almadies</div>
+      <div class="text-muted" style="font-size:12px;margin-top:2px">12 km • Colis standard</div>
+    </div>
+    <div class="section-title">Choisissez un livreur</div>
+    <div id="offer-1" class="driver-card" onclick="selectDriver(1)">
+      <div class="driver-avatar">🚴</div>
+      <div style="flex:1">
+        <div style="font-weight:700">Moussa Diallo</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:2px">
+          <span class="stars">★★★★★</span>
+          <span class="text-muted" style="font-size:12px">4.9 (127 livraisons)</span>
+        </div>
+        <div class="badge badge-green" style="margin-top:4px">Disponible</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:var(--font-h);font-size:18px;font-weight:800;color:var(--yellow-dark)">2 500</div>
+        <div class="text-muted" style="font-size:11px">FCFA</div>
+        <button class="btn btn-primary btn-sm" style="margin-top:6px" onclick="event.stopPropagation();showScreen('s-client-tracking')">Choisir</button>
+      </div>
+    </div>
+    <div class="driver-card" onclick="selectDriver(2)">
+      <div class="driver-avatar">🏍️</div>
+      <div style="flex:1">
+        <div style="font-weight:700">Ibrahima Sall</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:2px">
+          <span class="stars">★★★★</span>
+          <span class="text-muted" style="font-size:12px">4.7 (89 livraisons)</span>
+        </div>
+        <div class="badge badge-green" style="margin-top:4px">Disponible</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:var(--font-h);font-size:18px;font-weight:800;color:var(--yellow-dark)">2 200</div>
+        <div class="text-muted" style="font-size:11px">FCFA</div>
+        <button class="btn btn-primary btn-sm" style="margin-top:6px" onclick="event.stopPropagation();showScreen('s-client-tracking')">Choisir</button>
+      </div>
+    </div>
+    <div class="driver-card" onclick="selectDriver(3)">
+      <div class="driver-avatar">🛵</div>
+      <div style="flex:1">
+        <div style="font-weight:700">Fatou Ndiaye</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:2px">
+          <span class="stars">★★★★★</span>
+          <span class="text-muted" style="font-size:12px">4.8 (203 livraisons)</span>
+        </div>
+        <div class="badge badge-yellow" style="margin-top:4px">En route</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:var(--font-h);font-size:18px;font-weight:800;color:var(--yellow-dark)">3 000</div>
+        <div class="text-muted" style="font-size:11px">FCFA</div>
+        <button class="btn btn-primary btn-sm" style="margin-top:6px" onclick="event.stopPropagation();showScreen('s-client-tracking')">Choisir</button>
+      </div>
+    </div>
+    <div class="driver-card" onclick="selectDriver(4)">
+      <div class="driver-avatar">🚲</div>
+      <div style="flex:1">
+        <div style="font-weight:700">Aliou Ba</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:2px">
+          <span class="stars">★★★</span>
+          <span class="text-muted" style="font-size:12px">4.2 (41 livraisons)</span>
+        </div>
+        <div class="badge badge-green" style="margin-top:4px">Disponible</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:var(--font-h);font-size:18px;font-weight:800;color:var(--yellow-dark)">1 800</div>
+        <div class="text-muted" style="font-size:11px">FCFA</div>
+        <button class="btn btn-primary btn-sm" style="margin-top:6px" onclick="event.stopPropagation();showScreen('s-client-tracking')">Choisir</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= CLIENT TRACKING ======= -->
+<div id="s-client-tracking" class="screen">
+  <div style="position:relative">
+    <div class="map-bg" style="height:300px">
+      <div class="map-grid"></div>
+      <div class="map-road-h" style="top:45%;left:0;right:0"></div>
+      <div class="map-road-h" style="top:65%;left:0;right:0"></div>
+      <div class="map-road-v" style="left:30%;top:0;bottom:0"></div>
+      <div class="map-road-v" style="left:65%;top:0;bottom:0"></div>
+      <div class="map-pin" style="top:20%;left:22%;animation-delay:0s">
+        <div class="map-pin-dot" style="background:#2E7D32">📍</div>
+        <div class="map-pin-tail" style="background:#2E7D32"></div>
+      </div>
+      <div class="map-pin" style="top:55%;left:58%;animation-delay:.8s">
+        <div class="map-pin-dot" style="background:var(--yellow)">🚴</div>
+        <div class="map-pin-tail" style="background:var(--yellow)"></div>
+      </div>
+      <div class="map-pin" style="top:30%;left:72%;animation-delay:1.5s">
+        <div class="map-pin-dot" style="background:var(--red)">🏁</div>
+        <div class="map-pin-tail" style="background:var(--red)"></div>
+      </div>
+      <div style="position:absolute;top:12px;left:12px;display:flex;gap:6px">
+        <div style="font-size:22px;cursor:pointer;background:rgba(255,255,255,.9);padding:6px;border-radius:10px" onclick="showScreen('s-client-home')">←</div>
+      </div>
+      <div style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%)">
+        <div class="badge badge-yellow" style="padding:8px 16px;font-size:13px;box-shadow:var(--shadow)">🚴 Moussa est en route · 8 min</div>
+      </div>
+    </div>
+    <div class="card-lg" style="margin:16px 20px;animation:slideUp .4s ease">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <div class="driver-avatar" style="width:52px;height:52px">🚴</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:16px">Moussa Diallo</div>
+          <div style="display:flex;align-items:center;gap:4px">
+            <span class="stars">★★★★★</span>
+            <span class="text-muted" style="font-size:12px">4.9</span>
+          </div>
+        </div>
+        <div class="badge badge-yellow">En route</div>
+      </div>
+      <div class="sep"></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-primary btn-sm" style="flex:1" onclick="showScreen('s-chat')">💬 Message</button>
+        <button class="btn btn-secondary btn-sm" style="flex:1" onclick="simulateCall()">📞 Appeler</button>
+      </div>
+      <div class="sep"></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px">
+        <div style="text-align:center">
+          <div class="text-muted">Ramassage</div>
+          <div style="font-weight:600;margin-top:2px">Plateau</div>
+        </div>
+        <div style="color:var(--yellow);font-size:20px;align-self:center">→</div>
+        <div style="text-align:center">
+          <div class="text-muted">Destination</div>
+          <div style="font-weight:600;margin-top:2px">Almadies</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" style="margin-top:14px;font-size:13px;color:var(--red)" onclick="showScreen('s-rating')">Signaler un problème</button>
+    </div>
+    <div style="height:20px"></div>
+    <button class="btn btn-primary" style="margin:0 20px 20px;width:calc(100% - 40px)" onclick="showScreen('s-rating')">✅ Livraison reçue</button>
+  </div>
+</div>
+
+<!-- ======= RATING ======= -->
+<div id="s-rating" class="screen">
+  <div class="topbar">
+    <div class="topbar-title">Évaluez votre livreur</div>
+  </div>
+  <div class="content" style="padding-bottom:30px">
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-size:50px;margin-bottom:12px">🚴</div>
+      <div style="font-family:var(--font-h);font-size:20px;font-weight:800">Moussa Diallo</div>
+      <div class="text-muted">Plateau → Almadies · 2 500 FCFA</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px">
+      <button class="rating-btn green" onclick="submitRating(10)">
+        <span class="rating-icon">😄</span>
+        <span class="rating-label" style="color:var(--green)">Très satisfait</span>
+        <span class="rating-pts">+10 points</span>
+      </button>
+      <button class="rating-btn yellow-r" onclick="submitRating(5)">
+        <span class="rating-icon">😐</span>
+        <span class="rating-label" style="color:#7A5C00">Moyen</span>
+        <span class="rating-pts">+5 points</span>
+      </button>
+      <button class="rating-btn red" onclick="submitRating(0)">
+        <span class="rating-icon">😞</span>
+        <span class="rating-label" style="color:var(--red)">Mauvais</span>
+        <span class="rating-pts">+0 points</span>
+      </button>
+    </div>
+    <div class="input-wrap">
+      <label>Commentaire (optionnel)</label>
+      <textarea class="input" style="height:80px;resize:none" placeholder="Votre avis..."></textarea>
+    </div>
+    <button class="btn btn-ghost" style="color:var(--gray3)" onclick="showScreen('s-client-home')">Passer</button>
+  </div>
+</div>
+
+<!-- ======= CHAT ======= -->
+<div id="s-chat" class="screen">
+  <div class="topbar" style="border-bottom:1px solid var(--gray2)">
+    <div style="font-size:22px;cursor:pointer" onclick="showScreen('s-client-tracking')">←</div>
+    <div class="driver-avatar" style="width:38px;height:38px;font-size:18px">🚴</div>
+    <div style="flex:1">
+      <div style="font-weight:700;font-size:15px">Moussa Diallo</div>
+      <div class="text-muted" style="font-size:12px">En ligne</div>
+    </div>
+    <button class="btn-icon btn-icon-yellow" onclick="simulateCall()">📞</button>
+  </div>
+  <div id="chat-messages" style="flex:1;padding:16px 20px;overflow-y:auto;display:flex;flex-direction:column">
+    <div style="text-align:center;margin-bottom:16px">
+      <span class="text-muted" style="font-size:11px;background:var(--gray);padding:4px 12px;border-radius:10px">Aujourd'hui 14:32</span>
+    </div>
+    <div style="margin-bottom:10px">
+      <div class="chat-bubble recv">Bonjour ! Je suis en route pour le ramassage 🚴</div>
+    </div>
+    <div style="margin-bottom:10px;align-items:flex-end;display:flex;flex-direction:column">
+      <div class="chat-bubble sent">Parfait, merci ! Je suis devant l'immeuble</div>
+    </div>
+    <div style="margin-bottom:10px">
+      <div class="chat-bubble recv">J'arrive dans 5 minutes environ</div>
+    </div>
+    <div style="margin-bottom:10px;align-items:flex-end;display:flex;flex-direction:column">
+      <div class="chat-bubble sent">Super, d'accord 👍</div>
+    </div>
+  </div>
+  <div style="padding:12px 16px;background:var(--white);border-top:1px solid var(--gray2);display:flex;gap:8px">
+    <input class="input" id="chat-input" placeholder="Votre message..." style="flex:1;margin:0;padding:10px 14px">
+    <button class="btn-icon btn-icon-yellow" onclick="sendChatMessage()">➤</button>
+  </div>
+</div>
+
+<!-- ======= CLIENT PROFILE ======= -->
+<div id="s-client-profile" class="screen">
+  <div class="topbar">
+    <div class="topbar-title">Mon profil</div>
+  </div>
+  <div class="content">
+    <div style="text-align:center;margin-bottom:24px">
+      <div style="width:80px;height:80px;border-radius:50%;background:var(--yellow);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:28px;margin:0 auto 12px">JD</div>
+      <div style="font-family:var(--font-h);font-size:20px;font-weight:800">Jean Dupont</div>
+      <div class="text-muted">jean@exemple.com</div>
+      <div class="badge badge-yellow" style="margin-top:8px">Client vérifié ✓</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+      <div class="stat-card"><div class="stat-value">18</div><div class="stat-label">Livraisons</div></div>
+      <div class="stat-card"><div class="stat-value">4.8★</div><div class="stat-label">Note moyenne</div></div>
+    </div>
+    <div class="card" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer">
+      <span>📋 Historique des livraisons</span><span>›</span>
+    </div>
+    <div class="card" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer">
+      <span>🔔 Notifications</span><span>›</span>
+    </div>
+    <div class="card" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer">
+      <span>🔐 Sécurité</span><span>›</span>
+    </div>
+    <div class="card" style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer">
+      <span>❓ Aide & Support</span><span>›</span>
+    </div>
+    <button class="btn btn-ghost" style="color:var(--red)" onclick="showScreen('s-onboarding')">🚪 Se déconnecter</button>
+  </div>
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="showScreen('s-client-home')"><span>🏠</span><span>Accueil</span></div>
+    <div class="nav-item" onclick="showScreen('s-client-tracking')"><span>📍</span><span>Suivi</span></div>
+    <div class="nav-item" onclick="showScreen('s-chat')"><span>💬</span><span>Messages</span></div>
+    <div class="nav-item active"><span>👤</span><div class="nav-indicator"></div><span>Profil</span></div>
+  </div>
+</div>
+
+<!-- ======= DRIVER HOME (MISSIONS) ======= -->
+<div id="s-driver-home" class="screen">
+  <div class="topbar">
+    <div>
+      <div class="text-muted" style="font-size:12px">Bonjour 👋</div>
+      <div class="topbar-title">Moussa Diallo</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div id="driver-status-badge" class="badge badge-green" style="cursor:pointer" onclick="toggleDriverStatus()">● Disponible</div>
+      <div class="avatar">MD</div>
+    </div>
+  </div>
+  <div style="padding:0 20px 16px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="stat-card">
+        <div class="stat-value" style="color:var(--yellow-dark)">15 400</div>
+        <div class="stat-label">Gains du jour (FCFA)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">7</div>
+        <div class="stat-label">Livraisons du jour</div>
+      </div>
+    </div>
+  </div>
+  <div class="content" style="padding-top:0">
+    <div class="section-title">Missions disponibles</div>
+    <div class="mission-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div>
+          <div style="font-weight:700;font-size:15px">Médina → Almadies</div>
+          <div class="text-muted" style="font-size:13px">14 km • Colis moyen</div>
+          <div style="display:flex;gap:6px;margin-top:6px">
+            <span class="badge badge-blue">📍 0.8 km de vous</span>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:var(--font-h);font-size:20px;font-weight:800;color:var(--yellow-dark)">3 500</div>
+          <div class="text-muted" style="font-size:11px">FCFA</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" style="flex:1" onclick="showScreen('s-driver-map')">✅ Accepter</button>
+        <button class="btn btn-secondary btn-sm" style="flex:1" onclick="showPriceModal()">💰 Proposer prix</button>
+      </div>
+    </div>
+    <div class="mission-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div>
+          <div style="font-weight:700;font-size:15px">Plateau → Ngor</div>
+          <div class="text-muted" style="font-size:13px">10 km • Colis léger</div>
+          <div style="display:flex;gap:6px;margin-top:6px">
+            <span class="badge badge-blue">📍 2.1 km de vous</span>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:var(--font-h);font-size:20px;font-weight:800;color:var(--yellow-dark)">2 800</div>
+          <div class="text-muted" style="font-size:11px">FCFA</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" style="flex:1" onclick="showScreen('s-driver-map')">✅ Accepter</button>
+        <button class="btn btn-secondary btn-sm" style="flex:1" onclick="showPriceModal()">💰 Proposer prix</button>
+      </div>
+    </div>
+    <div class="mission-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div>
+          <div style="font-weight:700;font-size:15px">Liberté 6 → Ouakam</div>
+          <div class="text-muted" style="font-size:13px">8 km • Urgent</div>
+          <div style="display:flex;gap:6px;margin-top:6px">
+            <span class="badge badge-red">🔥 Urgent</span>
+            <span class="badge badge-blue">📍 1.3 km</span>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:var(--font-h);font-size:20px;font-weight:800;color:var(--yellow-dark)">4 200</div>
+          <div class="text-muted" style="font-size:11px">FCFA</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" style="flex:1" onclick="showScreen('s-driver-map')">✅ Accepter</button>
+        <button class="btn btn-secondary btn-sm" style="flex:1" onclick="showPriceModal()">💰 Proposer prix</button>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="switchDriverTab(0)"><span>📋</span><div class="nav-indicator"></div><span>Missions</span></div>
+    <div class="nav-item" onclick="switchDriverTab(1);showScreen('s-driver-map')"><span>🗺️</span><span>Carte</span></div>
+    <div class="nav-item" onclick="switchDriverTab(2);showScreen('s-leaderboard')"><span>🏆</span><span>Classement</span></div>
+    <div class="nav-item" onclick="switchDriverTab(3);showScreen('s-driver-profile')"><span>👤</span><span>Profil</span></div>
+  </div>
+</div>
+
+<!-- ======= DRIVER MAP ======= -->
+<div id="s-driver-map" class="screen">
+  <div style="position:relative;flex:1">
+    <div class="map-bg" style="height:calc(100vh - 180px)">
+      <div class="map-grid"></div>
+      <div class="map-road-h" style="top:35%;left:0;right:0"></div>
+      <div class="map-road-h" style="top:60%;left:0;right:0"></div>
+      <div class="map-road-h" style="top:80%;left:0;right:0"></div>
+      <div class="map-road-v" style="left:25%;top:0;bottom:0"></div>
+      <div class="map-road-v" style="left:55%;top:0;bottom:0"></div>
+      <div class="map-road-v" style="left:80%;top:0;bottom:0"></div>
+      <div class="map-pin" style="top:25%;left:20%">
+        <div class="map-pin-dot" style="background:#2E7D32">👤</div>
+        <div class="map-pin-tail" style="background:#2E7D32"></div>
+      </div>
+      <div class="map-pin" style="top:50%;left:50%;animation-delay:.5s">
+        <div class="map-pin-dot" style="background:var(--yellow)">🚴</div>
+        <div class="map-pin-tail" style="background:var(--yellow)"></div>
+      </div>
+      <div class="map-pin" style="top:20%;left:75%;animation-delay:1s">
+        <div class="map-pin-dot" style="background:var(--red)">🏁</div>
+        <div class="map-pin-tail" style="background:var(--red)"></div>
+      </div>
+      <div class="map-pin" style="top:60%;left:35%;animation-delay:.3s">
+        <div class="map-pin-dot" style="background:var(--blue);font-size:14px">👤</div>
+        <div class="map-pin-tail" style="background:var(--blue)"></div>
+      </div>
+      <div style="position:absolute;top:12px;left:12px">
+        <div style="font-size:22px;cursor:pointer;background:rgba(255,255,255,.9);padding:6px;border-radius:10px" onclick="showScreen('s-driver-home')">←</div>
+      </div>
+      <div style="position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px">
+        <div style="background:rgba(255,255,255,.9);padding:8px;border-radius:10px;text-align:center;cursor:pointer;font-size:13px;font-weight:600" onclick="showScreen('s-chat')">💬</div>
+        <div style="background:rgba(255,255,255,.9);padding:8px;border-radius:10px;text-align:center;cursor:pointer;font-size:13px" onclick="simulateCall()">📞</div>
+      </div>
+    </div>
+    <div style="position:absolute;bottom:0;left:0;right:0;background:var(--white);border-radius:var(--r-lg) var(--r-lg) 0 0;padding:20px;box-shadow:0 -4px 20px rgba(0,0,0,.1)">
+      <div style="display:flex;gap:12px;margin-bottom:16px">
+        <div style="flex:1">
+          <div class="text-muted" style="font-size:12px">Destination</div>
+          <div style="font-weight:700">Médina → Almadies</div>
+        </div>
+        <div class="badge badge-yellow" style="align-self:flex-start">En cours</div>
+      </div>
+      <button class="btn btn-primary" onclick="showScreen('s-driver-home')">🚀 Démarrer la livraison</button>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="showScreen('s-driver-home')"><span>📋</span><span>Missions</span></div>
+    <div class="nav-item active"><span>🗺️</span><div class="nav-indicator"></div><span>Carte</span></div>
+    <div class="nav-item" onclick="showScreen('s-leaderboard')"><span>🏆</span><span>Classement</span></div>
+    <div class="nav-item" onclick="showScreen('s-driver-profile')"><span>👤</span><span>Profil</span></div>
+  </div>
+</div>
+
+<!-- ======= LEADERBOARD ======= -->
+<div id="s-leaderboard" class="screen">
+  <div class="topbar">
+    <div class="topbar-title">Classement 🏆</div>
+    <div class="badge badge-yellow">Ce mois</div>
+  </div>
+  <div class="content">
+    <div style="background:linear-gradient(135deg,var(--yellow-light),#FFF8DC);border-radius:var(--r-lg);padding:20px;text-align:center;margin-bottom:20px;border:1.5px solid var(--yellow)">
+      <div style="font-size:36px;margin-bottom:4px">🏅</div>
+      <div style="font-family:var(--font-h);font-size:22px;font-weight:800">Votre rang : #4</div>
+      <div class="text-muted" style="font-size:14px">850 points ce mois</div>
+      <div style="margin-top:8px;font-size:13px">encore <span style="font-weight:700;color:var(--yellow-dark)">50 pts</span> pour atteindre le top 3 🔥</div>
+    </div>
+    <div class="lb-item" style="border:2px solid #FFD700">
+      <div class="lb-rank">🥇</div>
+      <div class="driver-avatar" style="width:40px;height:40px;font-size:18px">🚴</div>
+      <div style="flex:1">
+        <div style="font-weight:700">Fatou Ndiaye</div>
+        <div class="text-muted" style="font-size:12px">203 livraisons</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:var(--font-h);font-size:18px;font-weight:800;color:var(--yellow-dark)">1 240</div>
+        <div class="text-muted" style="font-size:11px">points</div>
+      </div>
+    </div>
+    <div class="lb-item" style="border:2px solid #C0C0C0">
+      <div class="lb-rank">🥈</div>
+      <div class="driver-avatar" style="width:40px;height:40px;font-size:18px">🏍️</div>
+      <div style="flex:1">
+        <div style="font-weight:700">Ibrahima Sall</div>
+        <div class="text-muted" style="font-size:12px">182 livraisons</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:var(--font-h);font-size:18px;font-weight:800">1 120</div>
+        <div class="text-muted" style="font-size:11px">points</div>
+      </div>
+    </div>
+    <div class="lb-item" style="border:2px solid #CD7F32">
+      <div class="lb-rank">🥉</div>
+      <div class="driver-avatar" style="width:40px;height:40px;font-size:18px">🛵</div>
+      <div style="flex:1">
+        <div style="font-weight:700">Amadou Diop</div>
+        <div class="text-muted" style="font-size:12px">164 livraisons</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:var(--font-h);font-size:18px;font-weight:800">900</div>
+        <div class="text-muted" style="font-size:11px">points</div>
+      </div>
+    </div>
+    <div class="lb-item me">
+      <div class="lb-rank" style="color:var(--yellow-dark)">#4</div>
+      <div class="driver-avatar" style="width:40px;height:40px;font-size:18px;border:2px solid var(--yellow)">🚴</div>
+      <div style="flex:1">
+        <div style="font-weight:700">Moussa Diallo <span style="font-size:11px;color:var(--gray3)">(vous)</span></div>
+        <div class="text-muted" style="font-size:12px">127 livraisons</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:var(--font-h);font-size:18px;font-weight:800;color:var(--yellow-dark)">850</div>
+        <div class="text-muted" style="font-size:11px">points</div>
+      </div>
+    </div>
+    <div class="lb-item">
+      <div class="lb-rank" style="color:var(--gray3)">#5</div>
+      <div class="driver-avatar" style="width:40px;height:40px;font-size:18px">🚲</div>
+      <div style="flex:1">
+        <div style="font-weight:700">Aliou Ba</div>
+        <div class="text-muted" style="font-size:12px">98 livraisons</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:var(--font-h);font-size:18px;font-weight:800">720</div>
+        <div class="text-muted" style="font-size:11px">points</div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="showScreen('s-driver-home')"><span>📋</span><span>Missions</span></div>
+    <div class="nav-item" onclick="showScreen('s-driver-map')"><span>🗺️</span><span>Carte</span></div>
+    <div class="nav-item active"><span>🏆</span><div class="nav-indicator"></div><span>Classement</span></div>
+    <div class="nav-item" onclick="showScreen('s-driver-profile')"><span>👤</span><span>Profil</span></div>
+  </div>
+</div>
+
+<!-- ======= DRIVER PROFILE ======= -->
+<div id="s-driver-profile" class="screen">
+  <div class="topbar">
+    <div class="topbar-title">Mon profil</div>
+  </div>
+  <div class="content">
+    <div style="text-align:center;margin-bottom:24px">
+      <div style="width:80px;height:80px;border-radius:50%;background:var(--yellow);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:28px;margin:0 auto 12px">MD</div>
+      <div style="font-family:var(--font-h);font-size:20px;font-weight:800">Moussa Diallo</div>
+      <div class="text-muted">moussa@exemple.com</div>
+      <div style="display:flex;gap:6px;justify-content:center;margin-top:8px">
+        <div class="badge badge-green">✓ Vérifié</div>
+        <div class="badge badge-yellow">🏅 Rang #4</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
+      <div class="stat-card"><div class="stat-value">127</div><div class="stat-label">Livraisons</div></div>
+      <div class="stat-card"><div class="stat-value" style="color:var(--yellow-dark)">4.9★</div><div class="stat-label">Note</div></div>
+      <div class="stat-card"><div class="stat-value" style="color:var(--green)">850</div><div class="stat-label">Points</div></div>
+      <div class="stat-card"><div class="stat-value">47K</div><div class="stat-label">FCFA ce mois</div></div>
+    </div>
+    <div class="section-title">Statistiques</div>
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <span style="font-size:13px">Taux d'acceptation</span>
+        <span style="font-weight:700;color:var(--green)">94%</span>
+      </div>
+      <div style="background:var(--gray2);height:6px;border-radius:3px;overflow:hidden">
+        <div style="background:var(--green);height:100%;width:94%;border-radius:3px"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <span style="font-size:13px">Satisfaction client</span>
+        <span style="font-weight:700;color:var(--yellow-dark)">98%</span>
+      </div>
+      <div style="background:var(--gray2);height:6px;border-radius:3px;overflow:hidden">
+        <div style="background:var(--yellow);height:100%;width:98%;border-radius:3px"></div>
+      </div>
+    </div>
+    <button class="btn btn-ghost" style="color:var(--red)" onclick="showScreen('s-onboarding')">🚪 Se déconnecter</button>
+  </div>
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="showScreen('s-driver-home')"><span>📋</span><span>Missions</span></div>
+    <div class="nav-item" onclick="showScreen('s-driver-map')"><span>🗺️</span><span>Carte</span></div>
+    <div class="nav-item" onclick="showScreen('s-leaderboard')"><span>🏆</span><span>Classement</span></div>
+    <div class="nav-item active"><span>👤</span><div class="nav-indicator"></div><span>Profil</span></div>
+  </div>
+</div>
+
+<!-- ======= ADMIN PANEL ======= -->
+<div id="s-admin" class="screen">
+  <div style="background:var(--black);color:var(--white);padding:16px 20px;display:flex;align-items:center;gap:12px">
+    <div style="font-size:22px;cursor:pointer;color:var(--yellow)" onclick="showScreen('s-onboarding')">←</div>
+    <div style="font-family:var(--font-h);font-size:18px;font-weight:800;flex:1">⚙️ Admin Panel</div>
+    <div class="badge" style="background:rgba(244,180,0,.2);color:var(--yellow);font-size:11px">DEV ONLY</div>
+  </div>
+  <div class="admin-sidebar">
+    <button class="admin-tab active" onclick="setAdminTab(0,this)">📊 Dashboard</button>
+    <button class="admin-tab" onclick="setAdminTab(1,this)">👥 Utilisateurs</button>
+    <button class="admin-tab" onclick="setAdminTab(2,this)">🚴 Livreurs</button>
+    <button class="admin-tab" onclick="setAdminTab(3,this)">📦 Livraisons</button>
+    <button class="admin-tab" onclick="setAdminTab(4,this)">📈 Analytics</button>
+  </div>
+  <div class="content" id="admin-content">
+    <!-- Dashboard tab -->
+    <div id="admin-tab-0">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
+        <div class="stat-card"><div class="stat-value" style="color:var(--blue)">1 284</div><div class="stat-label">Utilisateurs</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--green)">347</div><div class="stat-label">Livreurs actifs</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--yellow-dark)">52</div><div class="stat-label">Courses actives</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--red)">8</div><div class="stat-label">En attente KYC</div></div>
+      </div>
+      <div class="section-title">Validation KYC en attente</div>
+      <div class="card" style="margin-bottom:10px">
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">
+          <div class="driver-avatar" style="width:42px;height:42px;font-size:18px;background:var(--gray)">👤</div>
+          <div style="flex:1">
+            <div style="font-weight:700">Cheikh Mbaye</div>
+            <div class="text-muted" style="font-size:12px">Soumis il y a 2h · CNI</div>
+          </div>
+          <div class="badge badge-yellow">En attente</div>
+        </div>
+        <div style="background:var(--gray);border-radius:var(--r-sm);padding:12px;margin-bottom:10px;text-align:center;font-size:24px">
+          🪪 CNI_cheikh_mbaye.pdf
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary btn-sm" style="flex:1;background:var(--green);color:var(--white)" onclick="adminValidate('cheikh')">✅ Valider</button>
+          <button class="btn btn-sm" style="flex:1;background:var(--red);color:var(--white);border-radius:12px;font-weight:600" onclick="adminReject('cheikh')">❌ Refuser</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:10px">
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">
+          <div class="driver-avatar" style="width:42px;height:42px;font-size:18px;background:var(--gray)">👤</div>
+          <div style="flex:1">
+            <div style="font-weight:700">Aissatou Faye</div>
+            <div class="text-muted" style="font-size:12px">Soumis il y a 5h · Passeport</div>
+          </div>
+          <div class="badge badge-yellow">En attente</div>
+        </div>
+        <div style="background:var(--gray);border-radius:var(--r-sm);padding:12px;margin-bottom:10px;text-align:center;font-size:24px">
+          📘 Passport_aissatou.jpg
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary btn-sm" style="flex:1;background:var(--green);color:var(--white)" onclick="adminValidate('aissatou')">✅ Valider</button>
+          <button class="btn btn-sm" style="flex:1;background:var(--red);color:var(--white);border-radius:12px;font-weight:600" onclick="adminReject('aissatou')">❌ Refuser</button>
+        </div>
+      </div>
+    </div>
+    <div id="admin-tab-1" style="display:none">
+      <div class="section-title">Tous les utilisateurs</div>
+      <div style="background:var(--white);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)">
+        <div style="display:grid;grid-template-columns:1fr 1fr 60px;padding:10px 14px;background:var(--gray);font-size:12px;font-weight:600;color:var(--gray3)">
+          <span>NOM</span><span>EMAIL</span><span>STATUT</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 60px;padding:12px 14px;border-top:1px solid var(--gray2);font-size:13px;align-items:center">
+          <span style="font-weight:600">Jean Dupont</span><span class="text-muted">jean@ex.com</span><span class="badge badge-green" style="font-size:10px;padding:2px 6px">Actif</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 60px;padding:12px 14px;border-top:1px solid var(--gray2);font-size:13px;align-items:center">
+          <span style="font-weight:600">Marie Claire</span><span class="text-muted">marie@ex.com</span><span class="badge badge-green" style="font-size:10px;padding:2px 6px">Actif</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 60px;padding:12px 14px;border-top:1px solid var(--gray2);font-size:13px;align-items:center">
+          <span style="font-weight:600">Seydou Tall</span><span class="text-muted">seydou@ex.com</span><span class="badge badge-red" style="font-size:10px;padding:2px 6px">Bloqué</span>
+        </div>
+      </div>
+    </div>
+    <div id="admin-tab-2" style="display:none">
+      <div class="section-title">Livreurs inscrits</div>
+      <div class="card" style="margin-bottom:10px;display:flex;gap:10px;align-items:center">
+        <div class="driver-avatar" style="width:42px;height:42px;font-size:18px">🚴</div>
+        <div style="flex:1"><div style="font-weight:700">Moussa Diallo</div><div class="text-muted" style="font-size:12px">127 livraisons · 4.9★</div></div>
+        <div class="badge badge-green">Actif</div>
+      </div>
+      <div class="card" style="margin-bottom:10px;display:flex;gap:10px;align-items:center">
+        <div class="driver-avatar" style="width:42px;height:42px;font-size:18px">🏍️</div>
+        <div style="flex:1"><div style="font-weight:700">Fatou Ndiaye</div><div class="text-muted" style="font-size:12px">203 livraisons · 4.8★</div></div>
+        <div class="badge badge-green">Actif</div>
+      </div>
+      <div class="card" style="margin-bottom:10px;display:flex;gap:10px;align-items:center">
+        <div class="driver-avatar" style="width:42px;height:42px;font-size:18px">👤</div>
+        <div style="flex:1"><div style="font-weight:700">Cheikh Mbaye</div><div class="text-muted" style="font-size:12px">Nouveau · En attente KYC</div></div>
+        <div class="badge badge-yellow">En attente</div>
+      </div>
+    </div>
+    <div id="admin-tab-3" style="display:none">
+      <div class="section-title">Livraisons en cours</div>
+      <div class="card" style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="font-weight:700">#LV-2847</span>
+          <div class="badge badge-yellow">En cours</div>
+        </div>
+        <div style="font-size:13px"><span class="text-muted">Plateau → Almadies</span></div>
+        <div style="font-size:12px;margin-top:4px"><span class="text-muted">Client: Jean D. · Livreur: Moussa D.</span></div>
+        <div style="font-weight:700;color:var(--yellow-dark);margin-top:4px">2 500 FCFA</div>
+      </div>
+      <div class="card" style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="font-weight:700">#LV-2848</span>
+          <div class="badge badge-blue">En attente</div>
+        </div>
+        <div style="font-size:13px"><span class="text-muted">Médina → Ngor</span></div>
+        <div style="font-size:12px;margin-top:4px"><span class="text-muted">Client: Marie C. · Livreur: —</span></div>
+        <div style="font-weight:700;color:var(--yellow-dark);margin-top:4px">1 800 FCFA</div>
+      </div>
+    </div>
+    <div id="admin-tab-4" style="display:none">
+      <div class="section-title">Analytics du mois</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+        <div class="stat-card"><div class="stat-value" style="color:var(--green)">3.2M</div><div class="stat-label">FCFA volume</div></div>
+        <div class="stat-card"><div class="stat-value">1 847</div><div class="stat-label">Livraisons</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--yellow-dark)">4.8★</div><div class="stat-label">Satisfaction moy.</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--blue)">+18%</div><div class="stat-label">Croissance</div></div>
+      </div>
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:12px">Activité par jour</div>
+        <div style="display:flex;align-items:flex-end;gap:4px;height:80px">
+          <div style="flex:1;background:var(--yellow);border-radius:4px 4px 0 0;height:60%"></div>
+          <div style="flex:1;background:var(--yellow);border-radius:4px 4px 0 0;height:80%"></div>
+          <div style="flex:1;background:var(--yellow);border-radius:4px 4px 0 0;height:50%"></div>
+          <div style="flex:1;background:var(--yellow);border-radius:4px 4px 0 0;height:90%"></div>
+          <div style="flex:1;background:var(--yellow);border-radius:4px 4px 0 0;height:70%"></div>
+          <div style="flex:1;background:var(--yellow-dark);border-radius:4px 4px 0 0;height:100%"></div>
+          <div style="flex:1;background:var(--yellow);border-radius:4px 4px 0 0;height:65%"></div>
+        </div>
+        <div style="display:flex;gap:4px;margin-top:4px">
+          <div style="flex:1;text-align:center;font-size:9px;color:var(--gray3)">L</div>
+          <div style="flex:1;text-align:center;font-size:9px;color:var(--gray3)">M</div>
+          <div style="flex:1;text-align:center;font-size:9px;color:var(--gray3)">M</div>
+          <div style="flex:1;text-align:center;font-size:9px;color:var(--gray3)">J</div>
+          <div style="flex:1;text-align:center;font-size:9px;color:var(--gray3)">V</div>
+          <div style="flex:1;text-align:center;font-size:9px;color:var(--gray3)">S</div>
+          <div style="flex:1;text-align:center;font-size:9px;color:var(--gray3)">D</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= MODALS ======= -->
+<div id="modal-price" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.5);align-items:flex-end;justify-content:center">
+  <div style="background:var(--white);border-radius:var(--r-lg) var(--r-lg) 0 0;padding:24px;width:100%;max-width:430px;animation:slideUp .3s ease">
+    <div style="font-family:var(--font-h);font-size:20px;font-weight:800;margin-bottom:4px">Proposer un prix</div>
+    <div class="text-muted" style="font-size:13px;margin-bottom:16px">Médina → Almadies · 14 km</div>
+    <div class="input-wrap">
+      <label>Votre prix (FCFA)</label>
+      <input class="input" type="number" placeholder="ex: 3000" id="price-input" value="3000">
+    </div>
+    <div class="input-wrap">
+      <label>Message au client (optionnel)</label>
+      <input class="input" placeholder="Ex: je connais bien le chemin...">
+    </div>
+    <button class="btn btn-primary" style="margin-bottom:10px" onclick="hidePriceModal()">📤 Envoyer la proposition</button>
+    <button class="btn btn-ghost" onclick="hidePriceModal()">Annuler</button>
+  </div>
+</div>
+
+<div id="modal-call" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(26,26,26,.95);align-items:center;justify-content:center;flex-direction:column">
+  <div style="text-align:center;color:var(--white)">
+    <div style="font-size:80px;margin-bottom:16px;animation:pulse 1.5s ease-in-out infinite">📞</div>
+    <div style="font-family:var(--font-h);font-size:24px;font-weight:800;margin-bottom:4px">Moussa Diallo</div>
+    <div style="color:rgba(255,255,255,.6);margin-bottom:48px">Appel en cours...</div>
+    <div style="display:flex;gap:32px;justify-content:center">
+      <div style="text-align:center;cursor:pointer">
+        <div style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 8px">🔇</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.7)">Muet</div>
+      </div>
+      <div style="text-align:center;cursor:pointer" onclick="hideCall()">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 8px;animation:pulse 2s ease-in-out infinite">📵</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.7)">Raccrocher</div>
+      </div>
+      <div style="text-align:center;cursor:pointer">
+        <div style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 8px">🔊</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.7)">Haut-parleur</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-toast" style="display:none;position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:300;background:var(--black);color:var(--white);padding:12px 24px;border-radius:30px;font-size:14px;font-weight:600;box-shadow:var(--shadow-md);white-space:nowrap"></div>
+
+<script>
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const sc=document.getElementById(id);
+  if(sc){sc.classList.add('active');sc.scrollTop=0}
+}
+function switchClientTab(i){
+  document.querySelectorAll('#s-client-home .nav-item,#s-client-profile .nav-item').forEach((el,j)=>{
+    el.classList.toggle('active',j===i);
+  });
+}
+function switchDriverTab(i){
+  document.querySelectorAll('#s-driver-home .nav-item').forEach((el,j)=>el.classList.toggle('active',j===i));
+}
+function selectDoc(type){
+  ['cni','passport','permis'].forEach(d=>{
+    document.getElementById('doc-'+d).style.borderColor=d===type?'var(--yellow)':'var(--gray2)';
+  });
+}
+function simulateUpload(){
+  document.getElementById('upload-icon').textContent='✅';
+  document.getElementById('upload-text').textContent='Document chargé avec succès';
+  showToast('Document téléchargé !');
+}
+function selectDriver(n){showScreen('s-client-tracking')}
+function sendChatMessage(){
+  const inp=document.getElementById('chat-input');
+  if(!inp.value.trim())return;
+  const msgs=document.getElementById('chat-messages');
+  const div=document.createElement('div');
+  div.style.cssText='margin-bottom:10px;align-items:flex-end;display:flex;flex-direction:column';
+  div.innerHTML=`<div class="chat-bubble sent">${inp.value}</div>`;
+  msgs.appendChild(div);
+  inp.value='';
+  msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{
+    const r=document.createElement('div');
+    r.style.marginBottom='10px';
+    r.innerHTML='<div class="chat-bubble recv">Je suis bientôt là 🚴</div>';
+    msgs.appendChild(r);
+    msgs.scrollTop=msgs.scrollHeight;
+  },1200);
+}
+function submitRating(pts){
+  showToast(pts===10?'Merci ! +10 points attribués 🌟':pts===5?'Note enregistrée · +5 points':'Note enregistrée');
+  setTimeout(()=>showScreen('s-client-home'),1000);
+}
+function simulateCall(){
+  document.getElementById('modal-call').style.display='flex';
+}
+function hideCall(){document.getElementById('modal-call').style.display='none'}
+function showPriceModal(){document.getElementById('modal-price').style.display='flex'}
+function hidePriceModal(){
+  document.getElementById('modal-price').style.display='none';
+  showToast('Proposition envoyée au client !');
+}
+function toggleDriverStatus(){
+  const b=document.getElementById('driver-status-badge');
+  if(b.classList.contains('badge-green')){
+    b.className='badge badge-gray';b.textContent='● Occupé';
+  } else {
+    b.className='badge badge-green';b.textContent='● Disponible';
+  }
+}
+function setAdminTab(i,el){
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  for(let j=0;j<5;j++){
+    const t=document.getElementById('admin-tab-'+j);
+    if(t)t.style.display=j===i?'block':'none';
+  }
+}
+function adminValidate(name){showToast('✅ '+name+' validé !');setTimeout(()=>location.reload(),800)}
+function adminReject(name){showToast('❌ Dossier refusé')}
+function showToast(msg){
+  const t=document.getElementById('modal-toast');
+  t.textContent=msg;t.style.display='block';
+  setTimeout(()=>t.style.display='none',2500);
+}
+document.getElementById('chat-input').addEventListener('keydown',function(e){
+  if(e.key==='Enter')sendChatMessage();
+});
+</script>
+</body>
+</html>
